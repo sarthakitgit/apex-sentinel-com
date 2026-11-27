@@ -10,33 +10,180 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as FilesRouteImport } from './routes/files'
+import { Route as IpRouteImport } from './routes/ip'
+import { Route as LogsRouteImport } from './routes/logs'
+import { Route as MonitorRouteImport } from './routes/monitor'
+import { Route as PasswordRouteImport } from './routes/password'
+import { Route as PortsRouteImport } from './routes/ports'
+import { Route as ProcessesRouteImport } from './routes/processes'
+import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as UrlRouteImport } from './routes/url'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilesRoute = FilesRouteImport.update({
+  id: '/files',
+  path: '/files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IpRoute = IpRouteImport.update({
+  id: '/ip',
+  path: '/ip',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogsRoute = LogsRouteImport.update({
+  id: '/logs',
+  path: '/logs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MonitorRoute = MonitorRouteImport.update({
+  id: '/monitor',
+  path: '/monitor',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PasswordRoute = PasswordRouteImport.update({
+  id: '/password',
+  path: '/password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortsRoute = PortsRouteImport.update({
+  id: '/ports',
+  path: '/ports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProcessesRoute = ProcessesRouteImport.update({
+  id: '/processes',
+  path: '/processes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReportsRoute = ReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UrlRoute = UrlRouteImport.update({
+  id: '/url',
+  path: '/url',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/files': typeof FilesRoute
+  '/ip': typeof IpRoute
+  '/logs': typeof LogsRoute
+  '/monitor': typeof MonitorRoute
+  '/password': typeof PasswordRoute
+  '/ports': typeof PortsRoute
+  '/processes': typeof ProcessesRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/url': typeof UrlRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/files': typeof FilesRoute
+  '/ip': typeof IpRoute
+  '/logs': typeof LogsRoute
+  '/monitor': typeof MonitorRoute
+  '/password': typeof PasswordRoute
+  '/ports': typeof PortsRoute
+  '/processes': typeof ProcessesRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/url': typeof UrlRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/files': typeof FilesRoute
+  '/ip': typeof IpRoute
+  '/logs': typeof LogsRoute
+  '/monitor': typeof MonitorRoute
+  '/password': typeof PasswordRoute
+  '/ports': typeof PortsRoute
+  '/processes': typeof ProcessesRoute
+  '/reports': typeof ReportsRoute
+  '/settings': typeof SettingsRoute
+  '/url': typeof UrlRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/files'
+    | '/ip'
+    | '/logs'
+    | '/monitor'
+    | '/password'
+    | '/ports'
+    | '/processes'
+    | '/reports'
+    | '/settings'
+    | '/url'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/files'
+    | '/ip'
+    | '/logs'
+    | '/monitor'
+    | '/password'
+    | '/ports'
+    | '/processes'
+    | '/reports'
+    | '/settings'
+    | '/url'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/files'
+    | '/ip'
+    | '/logs'
+    | '/monitor'
+    | '/password'
+    | '/ports'
+    | '/processes'
+    | '/reports'
+    | '/settings'
+    | '/url'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  FilesRoute: typeof FilesRoute
+  IpRoute: typeof IpRoute
+  LogsRoute: typeof LogsRoute
+  MonitorRoute: typeof MonitorRoute
+  PasswordRoute: typeof PasswordRoute
+  PortsRoute: typeof PortsRoute
+  ProcessesRoute: typeof ProcessesRoute
+  ReportsRoute: typeof ReportsRoute
+  SettingsRoute: typeof SettingsRoute
+  UrlRoute: typeof UrlRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +195,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/files': {
+      id: '/files'
+      path: '/files'
+      fullPath: '/files'
+      preLoaderRoute: typeof FilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ip': {
+      id: '/ip'
+      path: '/ip'
+      fullPath: '/ip'
+      preLoaderRoute: typeof IpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logs': {
+      id: '/logs'
+      path: '/logs'
+      fullPath: '/logs'
+      preLoaderRoute: typeof LogsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/monitor': {
+      id: '/monitor'
+      path: '/monitor'
+      fullPath: '/monitor'
+      preLoaderRoute: typeof MonitorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/password': {
+      id: '/password'
+      path: '/password'
+      fullPath: '/password'
+      preLoaderRoute: typeof PasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ports': {
+      id: '/ports'
+      path: '/ports'
+      fullPath: '/ports'
+      preLoaderRoute: typeof PortsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/processes': {
+      id: '/processes'
+      path: '/processes'
+      fullPath: '/processes'
+      preLoaderRoute: typeof ProcessesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports': {
+      id: '/reports'
+      path: '/reports'
+      fullPath: '/reports'
+      preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/url': {
+      id: '/url'
+      path: '/url'
+      fullPath: '/url'
+      preLoaderRoute: typeof UrlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  FilesRoute: FilesRoute,
+  IpRoute: IpRoute,
+  LogsRoute: LogsRoute,
+  MonitorRoute: MonitorRoute,
+  PasswordRoute: PasswordRoute,
+  PortsRoute: PortsRoute,
+  ProcessesRoute: ProcessesRoute,
+  ReportsRoute: ReportsRoute,
+  SettingsRoute: SettingsRoute,
+  UrlRoute: UrlRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
