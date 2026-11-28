@@ -1,54 +1,32 @@
+import { isIPv4 } from './network-policy';
 type DohAnswer = { name: string; type: number; data: string; TTL: number };
-
-export async function doh(name: string, type: "A" | "AAAA" | "PTR" | "CNAME" | "MX" | "TXT") {
-  const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, { headers: { accept: "application/dns-json" } });
-  if (!r.ok) return [] as DohAnswer[];
-  const j = (await r.json()) as { Answer?: DohAnswer[] };
+export async function doh(name: string, type: 'A' | 'AAAA' | 'PTR' | 'CNAME' | 'MX' | 'TXT') {
+  const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}`, { headers: { accept: 'application/dns-json' }, signal: AbortSignal.timeout(5000) });
+  if (!r.ok) throw new Error('DNS lookup unavailable.');
+  const j = await r.json() as { Answer?: DohAnswer[] };
   return j.Answer ?? [];
 }
-
 export async function resolveAll(host: string) {
-  const [a, aaaa] = await Promise.all([doh(host, "A"), doh(host, "AAAA")]);
-  return [...a.filter((x) => x.type === 1), ...aaaa.filter((x) => x.type === 28)].map((x) => x.data);
+  const [a, aaaa] = await Promise.all([doh(host, 'A'), doh(host, 'AAAA')]);
+  return [...a.filter(x => x.type === 1), ...aaaa.filter(x => x.type === 28)].map(x => x.data);
 }
-
-export const isIPv4 = (s: string) => /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(s);
-export const isIPv6 = (s: string) => s.includes(":") && /^[0-9a-f:.]+$/i.test(s);
-
-export function isPrivate(ip: string) {
-  if (isIPv4(ip)) {
-    const [a = 0, b = 0] = ip.split(".").map(Number);
-    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
-  }
-  const l = ip.toLowerCase();
-  return l === "::1" || l === "::" || l.startsWith("fc") || l.startsWith("fd") || l.startsWith("fe80") || l.startsWith("::ffff:");
-}
-
 export async function reverseDns(ip: string) {
   if (!isIPv4(ip)) return null;
-  const ptr = await doh(ip.split(".").reverse().join(".") + ".in-addr.arpa", "PTR");
-  return ptr[0]?.data.replace(/\.$/, "") ?? null;
+  const ptr = await doh(ip.split('.').reverse().join('.') + '.in-addr.arpa', 'PTR');
+  return ptr[0]?.data.replace(/\.$/, '') ?? null;
 }
-
-export async function tcpProbe(host: string, port: number, timeoutMs: number): Promise<{ state: "open" | "closed" | "filtered"; ms: number }> {
-  const start = Date.now();
-  const timeout = new Promise<"timeout">((r) => setTimeout(() => r("timeout"), timeoutMs));
-  try {
-    const modName = "cloudflare:sockets";
-    const mod = (await import(/* @vite-ignore */ modName)) as { connect: (a: { hostname: string; port: number }) => { opened: Promise<unknown>; close: () => Promise<void> } };
-    const sock = mod.connect({ hostname: host, port });
-    const res = await Promise.race([sock.opened.then(() => "open" as const, () => "closed" as const), timeout]);
-    sock.close().catch(() => {});
-    return { state: res === "timeout" ? "filtered" : res, ms: Date.now() - start };
-  } catch {
-    // Local dev server (Node) fallback
-    const net = await import("node:net");
-    return new Promise((resolve) => {
-      const s = net.createConnection({ host, port });
-      const done = (state: "open" | "closed" | "filtered") => { s.destroy(); resolve({ state, ms: Date.now() - start }); };
-      s.setTimeout(timeoutMs, () => done("filtered"));
-      s.once("connect", () => done("open"));
-      s.once("error", (e: NodeJS.ErrnoException) => done(e.code === "ECONNREFUSED" ? "closed" : "filtered"));
-    });
+/** Atomic persistent quota. No raw address, target, file or password is stored. Fail closed. */
+export async function requireQuota() {
+  const { getRequestHeader } = await import('@tanstack/react-start/server');
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const slot = Math.floor(Date.now() / 600000);
+  const ip = getRequestHeader('cf-connecting-ip') ?? 'shared-preview';
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${slot}:${ip}`));
+  const key = Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
+  const expires = new Date((slot + 1) * 600000).toISOString();
+  for (const [bucket, limit] of [[`global:${slot}`, 200], [`caller:${key}`, 20]] as const) {
+    const { data, error } = await supabaseAdmin.rpc('consume_network_quota', { p_bucket: bucket, p_limit: limit, p_expiry: expires });
+    if (error) throw new Error('Network tools are temporarily unavailable. Please retry.');
+    if (!data) throw new Error('Request limit reached. Try again in ten minutes.');
   }
 }
