@@ -11,3 +11,6 @@
 - [ ] Reputation checks: blocked on user-owned provider credentials.
 - [ ] Active scanning and agent metrics: blocked on an authorised isolated service/agent.
 - [ ] Published-site verification: blocked until publishing.
+
+## Browser testing update
+- [ ] Exercise all eight tools with real inputs, fix browser issues, and verify desktop/mobile and saved-report flows.

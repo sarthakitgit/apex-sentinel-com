@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Tool execution
+- Run local file hashing and byte analysis in a dedicated browser worker so large files cannot block the interface.
+- Use a stable empty server snapshot for browser event stores so live events cannot cause hydration mismatches.
+- Keep unavailable active network inspection explicit; URL schemes, empty redirect chains, and missing measurements are not verified security results.

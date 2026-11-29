@@ -8,7 +8,7 @@ import { Panel, ToolHeader } from "@/components/apex/ui";
 import { clearEvents, clearReports } from "@/lib/apex-store";
 
 export const Route = createFileRoute("/settings")({
-  head: () => ({ meta: [{ title: "Settings — APEX SENTINEL" }, { name: "description", content: "Choose light or dark mode and manage data stored on your device." }, { property: "og:title", content: "Settings — APEX SENTINEL" }, { property: "og:description", content: "Appearance and privacy controls." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "Settings — APEX SENTINEL" }, { name: "description", content: "Choose light or dark mode and manage data stored on your device." }, { property: "og:title", content: "Settings — APEX SENTINEL" }, { property: "og:description", content: "Appearance and privacy controls." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: SettingsPage,
 });
 

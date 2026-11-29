@@ -20,7 +20,7 @@ export function ToolHeader({ icon: Icon, title, desc }: { icon: React.ComponentT
 
 export function Panel({ title, children, className, action }: { title?: string; children: ReactNode; className?: string; action?: ReactNode }) {
   return (
-    <section className={cn("rounded-2xl border bg-card p-4 shadow-card md:p-5", className)}>
+    <section className={cn("min-w-0 rounded-2xl border bg-card p-4 shadow-card md:p-5", className)}>
       {(title || action) && <div className="mb-3 flex items-center justify-between gap-2"><h2 className="font-bold">{title}</h2>{action}</div>}
       {children}
     </section>
@@ -33,7 +33,7 @@ export function KV({ rows }: { rows: [string, ReactNode][] }) {
       {rows.map(([k, v]) => (
         <div key={k} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 py-2 text-sm">
           <dt className="text-muted-foreground">{k}</dt>
-          <dd className="break-words font-medium">{v ?? <span className="text-muted-foreground">Not available</span>}</dd>
+          <dd className="min-w-0 break-words font-medium">{v ?? <span className="text-muted-foreground">Not available</span>}</dd>
         </div>
       ))}
     </dl>

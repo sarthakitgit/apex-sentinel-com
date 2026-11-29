@@ -8,7 +8,7 @@ import { KV, Panel, ToolHeader } from "@/components/apex/ui";
 import { getJobs, getRequestCount, subscribe } from "@/lib/apex-store";
 
 export const Route = createFileRoute("/processes")({
-  head: () => ({ meta: [{ title: "Process & Services Monitor — APEX SENTINEL" }, { name: "description", content: "Monitor APEX SENTINEL jobs and analyse real process listings from Linux, Termux or Android (ps aux output)." }, { property: "og:title", content: "Process & Services Monitor — APEX SENTINEL" }, { property: "og:description", content: "Application jobs and process report analysis." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "Process & Services Monitor — APEX SENTINEL" }, { name: "description", content: "Monitor APEX SENTINEL jobs and analyse real process listings from Linux, Termux or Android (ps aux output)." }, { property: "og:title", content: "Process & Services Monitor — APEX SENTINEL" }, { property: "og:description", content: "Application jobs and process report analysis." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ProcPage,
 });
 
@@ -54,7 +54,7 @@ function ProcPageInner() {
       <ToolHeader icon={Layers} title="Process & Services Monitor" desc="APEX SENTINEL's own activity, plus real reports from your device" />
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title="This application (live)">
-          <KV rows={[["Status", <span className="text-success">Running</span>], ["Session duration", `${Math.floor(secs / 60)}m ${secs % 60}s`], ["Active jobs", jobs.length], ["Requests this session", getRequestCount()], ["Managed Web Workers", "0 (analysis runs on main thread / Web Crypto)"], ["JS heap used", perf ? mb(perf.usedJSHeapSize / 1024) : "Not supported by this browser"], ["Page load time", nav ? `${Math.round(nav.duration)} ms` : null], ["CPU threads", navigator.hardwareConcurrency ?? null]]} />
+          <KV rows={[["Status", <span className="text-success">Running</span>], ["Session duration", `${Math.floor(secs / 60)}m ${secs % 60}s`], ["Active jobs", jobs.length], ["Requests this session", getRequestCount()], ["Managed Web Workers", "File analysis uses a dedicated worker while active"], ["JS heap used", perf ? mb(perf.usedJSHeapSize / 1024) : "Not supported by this browser"], ["Page load time", nav ? `${Math.round(nav.duration)} ms` : null], ["CPU threads", navigator.hardwareConcurrency ?? null]]} />
           {jobs.length > 0 && <ul className="mt-3 space-y-1 text-sm">{jobs.map((j) => <li key={j.id} className="rounded-md bg-muted p-2">{j.name} — {((Date.now() - j.startedAt) / 1000).toFixed(1)}s</li>)}</ul>}
         </Panel>
         <Panel title="Why paste a report?">

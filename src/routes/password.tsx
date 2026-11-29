@@ -10,7 +10,7 @@ import { analyzePassword, breachCount, generatePassphrase, generatePassword } fr
 import { trackJob } from "@/lib/apex-store";
 
 export const Route = createFileRoute("/password")({
-  head: () => ({ meta: [{ title: "Password Checker — APEX SENTINEL" }, { name: "description", content: "Check password strength locally, generate secure passwords and passphrases, and test for known breaches privately." }, { property: "og:title", content: "Password Checker — APEX SENTINEL" }, { property: "og:description", content: "Private password strength and breach checking." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "Password Checker — APEX SENTINEL" }, { name: "description", content: "Check password strength locally, generate secure passwords and passphrases, and test for known breaches privately." }, { property: "og:title", content: "Password Checker — APEX SENTINEL" }, { property: "og:description", content: "Private password strength and breach checking." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: PasswordPage,
 });
 

@@ -11,7 +11,7 @@ import { trackJob } from "@/lib/apex-store";
 import { PORTS, portScan, type PortRow } from "@/lib/network.functions";
 
 export const Route = createFileRoute("/ports")({
-  head: () => ({ meta: [{ title: "Port Scanner — APEX SENTINEL" }, { name: "description", content: "Check which common TCP ports are open on a host you own or are authorised to test." }, { property: "og:title", content: "Port Scanner — APEX SENTINEL" }, { property: "og:description", content: "Real TCP port checks with security advisories." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "Port Scanner — APEX SENTINEL" }, { name: "description", content: "Check which common TCP ports are open on a host you own or are authorised to test." }, { property: "og:title", content: "Port Scanner — APEX SENTINEL" }, { property: "og:description", content: "Port selection and security advisories; active scanning requires an authorised scanning service." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: PortsPage,
 });
 
@@ -47,10 +47,10 @@ function PortsPage() {
   const state = (s: string) => (s === "open" ? "success" : s === "closed" ? "neutral" : "warning");
   return (
     <div>
-      <ToolHeader icon={Network} title="Port Scanner" desc="TCP connect checks from the APEX SENTINEL server" />
+      <ToolHeader icon={Network} title="Port Scanner" desc="Active scanning unavailable — authorised scanning service not connected" />
       <Panel className="mb-4 space-y-4">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-          <Input value={host} onChange={(e) => setHost(e.target.value)} placeholder="Hostname or public IP (e.g. scanme.nmap.org)" aria-label="Target host" className="h-11" />
+          <Input value={host} onChange={(e) => setHost(e.target.value)} placeholder="Hostname or public IP you are authorised to test" aria-label="Target host" className="h-11" />
           <Input value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ""))} placeholder="Custom port" aria-label="Custom port" className="h-11 sm:w-32" inputMode="numeric" />
           <Select value={timeout} onValueChange={setTimeoutMs}>
             <SelectTrigger className="h-11 sm:w-36" aria-label="Timeout"><SelectValue /></SelectTrigger>

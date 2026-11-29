@@ -10,7 +10,7 @@ import { trackJob } from "@/lib/apex-store";
 import { ipLookup, type IpInfo } from "@/lib/network.functions";
 
 export const Route = createFileRoute("/ip")({
-  head: () => ({ meta: [{ title: "IP Information — APEX SENTINEL" }, { name: "description", content: "Look up IP address geolocation, ASN, ISP, reverse DNS and proxy/hosting indicators." }, { property: "og:title", content: "IP Information — APEX SENTINEL" }, { property: "og:description", content: "Real IP intelligence lookup." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "IP Information — APEX SENTINEL" }, { name: "description", content: "Look up IP address geolocation, ASN, ISP, reverse DNS and proxy/hosting indicators." }, { property: "og:title", content: "IP Information — APEX SENTINEL" }, { property: "og:description", content: "Real IP intelligence lookup." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: IpPage,
 });
 

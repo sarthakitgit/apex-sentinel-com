@@ -6,7 +6,7 @@ import { Panel, Pill, ToolHeader } from "@/components/apex/ui";
 import { clearReports, deleteReport, downloadJson, getReports, subscribe, type Report } from "@/lib/apex-store";
 
 export const Route = createFileRoute("/reports")({
-  head: () => ({ meta: [{ title: "Reports History — APEX SENTINEL" }, { name: "description", content: "Saved analysis reports stored privately on your device." }, { property: "og:title", content: "Reports History — APEX SENTINEL" }, { property: "og:description", content: "Your saved security reports." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "Reports History — APEX SENTINEL" }, { name: "description", content: "Saved analysis reports stored privately on your device." }, { property: "og:title", content: "Reports History — APEX SENTINEL" }, { property: "og:description", content: "Your saved security reports." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ReportsPage,
 });
 

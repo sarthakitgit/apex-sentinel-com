@@ -17,7 +17,9 @@ export function logEvent(level: LogLevel, source: string, message: string) {
   events = [{ id: uid(), time: new Date().toISOString(), level, source, message }, ...events].slice(0, 500);
   emit();
 }
+const SERVER_EVENTS: AppEvent[] = [];
 export const getEvents = () => events;
+export const getServerEvents = () => SERVER_EVENTS;
 export const clearEvents = () => { events = []; emit(); };
 
 export async function trackJob<T>(name: string, fn: () => Promise<T>): Promise<T> {
@@ -28,7 +30,8 @@ export async function trackJob<T>(name: string, fn: () => Promise<T>): Promise<T
   emit();
   try {
     const r = await fn();
-    logEvent("info", name, "Completed");
+    const failed = typeof r === "object" && r !== null && "ok" in r && r.ok === false;
+    logEvent(failed ? "warning" : "info", name, failed ? "Could not complete" : "Completed");
     return r;
   } catch (e) {
     logEvent("warning", name, `Failed: ${e instanceof Error ? e.message : String(e)}`);

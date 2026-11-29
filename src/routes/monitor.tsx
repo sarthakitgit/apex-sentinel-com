@@ -5,7 +5,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { KV, Panel, Pill, ToolHeader } from "@/components/apex/ui";
 
 export const Route = createFileRoute("/monitor")({
-  head: () => ({ meta: [{ title: "Real-Time System Monitoring — APEX SENTINEL" }, { name: "description", content: "Live network latency, browser memory, frame rate, battery and connection metrics from your device." }, { property: "og:title", content: "Real-Time System Monitoring — APEX SENTINEL" }, { property: "og:description", content: "Live device and network metrics." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "Real-Time System Monitoring — APEX SENTINEL" }, { name: "description", content: "Live network latency, browser memory, frame rate, battery and connection metrics from your device." }, { property: "og:title", content: "Real-Time System Monitoring — APEX SENTINEL" }, { property: "og:description", content: "Live device and network metrics." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: MonitorPage,
 });
 

@@ -9,7 +9,7 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Eight working cybersecurity tools in one place: IP info, URL detector, port scanner, password checker, file analysis and live monitoring." },
       { property: "og:title", content: "APEX SENTINEL — Main Dashboard" },
       { property: "og:description", content: "All-in-one cybersecurity and system intelligence toolkit." },
-      { property: "og:type", content: "website" },
+      { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Dashboard,

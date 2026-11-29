@@ -10,7 +10,7 @@ import { trackJob } from "@/lib/apex-store";
 import { urlScan } from "@/lib/network.functions";
 
 export const Route = createFileRoute("/url")({
-  head: () => ({ meta: [{ title: "URL Detector — APEX SENTINEL" }, { name: "description", content: "Investigate any URL: redirects, DNS, HTTPS, security headers, domain age and threat reputation." }, { property: "og:title", content: "URL Detector — APEX SENTINEL" }, { property: "og:description", content: "Real URL investigation and reputation checks." }, { property: "og:type", content: "website" }] }),
+  head: () => ({ meta: [{ title: "URL Detector — APEX SENTINEL" }, { name: "description", content: "Inspect public URL patterns, DNS and domain registration; external inspection and reputation checks require configuration." }, { property: "og:title", content: "URL Detector — APEX SENTINEL" }, { property: "og:description", content: "Public URL patterns, DNS and domain registration." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: UrlPage,
 });
 
@@ -33,8 +33,8 @@ function UrlPage() {
       {d?.ok && (() => {
         const t = d.verdict === "Known malicious" ? "critical" : d.verdict === "Suspicious" ? "warning" : d.verdict === "Unknown" ? "neutral" : "success";
         const rows: [string, string | number | null][] = [
-          ["Final URL", d.finalUrl], ["Domain", d.domain], ["Serving IPs", d.servingIps.join(", ") || null], ["HTTP status", d.status], ["HTTPS", d.https ? "Yes" : "No"],
-          ["Response time", `${d.responseMs} ms`], ["Content type", d.contentType], ["Server", d.server], ["Redirects", d.redirects.length],
+          ["Submitted URL", d.input], ["Domain", d.domain], ["Serving IPs", d.servingIps.join(", ") || null], ["HTTP status", d.status], ["URL scheme", d.https ? "HTTPS (TLS not tested)" : "HTTP"],
+          ["Response time", d.responseMs == null ? null : `${d.responseMs} ms`], ["Content type", d.contentType], ["Server", d.server], ["Redirects", d.status == null ? "Not inspected" : d.redirects.length],
           ["Registrar", d.rdap?.registrar ?? null], ["Registered", d.rdap?.created ? new Date(d.rdap.created).toLocaleDateString() : null], ["Domain age", d.rdap?.ageDays != null ? `${d.rdap.ageDays} days` : null], ["Checked", new Date(d.checkedAt).toLocaleString()],
         ];
         return (
@@ -42,15 +42,16 @@ function UrlPage() {
             <Panel>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div><p className="text-sm text-muted-foreground">Assessment</p><p className="text-2xl font-extrabold">{d.verdict}</p></div>
-                <div className="text-right"><Pill t={t}>Risk score {d.riskScore}/100</Pill></div>
+                <div className="text-right"><Pill t={t}>Pattern risk {d.riskScore}/100</Pill></div>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">No scan can guarantee a site is safe. "No known threats" means it is not on the reputation lists we checked.</p>
+              <p className="mt-2 text-sm text-warning">{d.inspection}</p>
+               <p className="mt-2 text-xs text-muted-foreground">No scan can guarantee a site is safe. "No known threats" means it is not on the reputation lists we checked.</p>
             </Panel>
             <Panel title="Details"><KV rows={rows} /></Panel>
             {d.redirects.length > 0 && <Panel title="Redirect chain"><ol className="space-y-1 text-sm">{d.redirects.map((r, i) => <li key={i} className="break-all"><Pill t="neutral">{r.status}</Pill> {r.url}</li>)}<li className="break-all"><Pill t="success">{d.status}</Pill> {d.finalUrl}</li></ol></Panel>}
             <Panel title="Suspicious pattern checks">{d.flags.length ? <ul className="list-disc space-y-1 pl-5 text-sm">{d.flags.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="text-sm text-success font-medium">No suspicious URL patterns found.</p>}</Panel>
             <Panel title="Reputation lookups"><KV rows={d.reputation.map((r) => [r.source, r.verdict])} /></Panel>
-            <Panel title="Security headers"><ul className="divide-y text-sm">{d.headers.map((h) => <li key={h.name} className="flex items-center justify-between gap-3 py-2"><span className="font-mono">{h.name}</span>{h.present ? <Check className="h-4 w-4 text-success" aria-label="present" /> : <X className="h-4 w-4 text-destructive" aria-label="missing" />}</li>)}</ul></Panel>
+            <Panel title="Security headers">{d.headers.length === 0 && <p className="text-sm text-muted-foreground">Not inspected — requires an isolated URL inspection service.</p>}<ul className="divide-y text-sm">{d.headers.map((h) => <li key={h.name} className="flex items-center justify-between gap-3 py-2"><span className="font-mono">{h.name}</span>{h.present ? <Check className="h-4 w-4 text-success" aria-label="present" /> : <X className="h-4 w-4 text-destructive" aria-label="missing" />}</li>)}</ul></Panel>
             <ResultActions tool="url" title={`URL ${d.domain}`} data={d} text={toText(rows)} />
           </div>
         );
