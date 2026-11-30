@@ -13,4 +13,4 @@
 - [ ] Published-site verification: blocked until publishing.
 
 ## Browser testing update
-- [ ] Exercise all eight tools with real inputs, fix browser issues, and verify desktop/mobile and saved-report flows.
+- [x] Exercise all eight tools with real inputs, fix browser issues, and verify desktop/mobile and saved-report flows.

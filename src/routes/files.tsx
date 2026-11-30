@@ -61,7 +61,7 @@ function FilesPage() {
     <div>
       <ToolHeader icon={FileText} title="File Analysis" desc="Everything is computed in your browser — the file is never uploaded" />
       <Panel className="mb-4">
-        <input ref={input} type="file" disabled={busy} className="sr-only" aria-label="Choose file" onChange={(e) => { const f = e.target.files?.[0]; if (f) analyse(f); }} />
+        <input ref={input} type="file" disabled={busy} className="sr-only" aria-label="File to analyse" onChange={(e) => { const f = e.target.files?.[0]; if (f) analyse(f); }} />
         <div onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) analyse(f); }} className="grid place-items-center gap-3 rounded-xl border-2 border-dashed p-8 text-center">
           <Upload className="h-10 w-10 text-primary" />
           <p className="text-sm text-muted-foreground">Drag a file here or choose one (max 200 MB)</p>
