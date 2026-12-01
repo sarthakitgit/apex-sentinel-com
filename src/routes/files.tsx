@@ -3,7 +3,9 @@ import { FileText, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { KV, Panel, Pill, ResultActions, ToolHeader, toText } from "@/components/apex/ui";
-import { trackJob } from "@/lib/apex-store";
+import { logEvent, trackJob } from "@/lib/apex-store";
+import { RepList, levelTone } from "@/components/apex/ThreatIntel";
+import type { Rep } from "@/lib/reputation-types";
 import { useServerFn } from "@tanstack/react-start";
 import { hashReputation } from "@/lib/network.functions";
 import type { FileResult } from "@/lib/file-analysis.worker";
@@ -22,13 +24,14 @@ function FilesPage() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [vt, setVt] = useState<string | null>(null);
+  const [rep, setRep] = useState<{ status: string; sources: Rep[] } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const worker = useRef<Worker | null>(null);
   useEffect(() => () => { worker.current?.terminate(); }, []);
 
   const analyse = async (f: File) => {
     if (busy) return;
-    setErr(""); setR(null); setVt(null);
+    setErr(""); setR(null); setVt(null); setRep(null);
     if (f.size > MAX) return setErr("File is larger than 200 MB.");
     setBusy(true);
     try {
@@ -47,7 +50,8 @@ function FilesPage() {
         setR(result);
         try {
           const rep = await rep_fn({ data: { sha256: result.sha256 } });
-          setVt(rep.detail);
+          setVt(rep.detail); setRep(rep);
+          if (rep.status === "malicious" || rep.status === "suspicious") logEvent(rep.status === "malicious" ? "critical" : "warning", "File Analysis", `${rep.detail} (${result.name})`);
         } catch { setVt("Reputation lookup unavailable"); }
       });
     } catch { setErr("Could not read this file."); } finally { setBusy(false); }
@@ -75,10 +79,11 @@ function FilesPage() {
             <div className="flex flex-wrap gap-2">
               {!r.matched ? <Pill t="neutral">Extension match unknown</Pill> : r.mismatch ? <Pill t="warning">Extension does not match content</Pill> : <Pill t="success">Extension matches content</Pill>}
               {r.entropy > 7.5 && <Pill t="warning">High entropy (packed/encrypted/compressed)</Pill>}
-              {vt && <Pill t={/[1-9]\d* malicious|MalwareBazaar: (?!Not)/.test(vt) ? "critical" : /0 malicious/.test(vt) ? "success" : "neutral"}>{vt}</Pill>}
+              {vt && <Pill t={rep && rep.status !== "unconfigured" ? levelTone(rep.status as Rep["level"]) : "neutral"}>{vt}</Pill>}
             </div>
             <div className="mt-3 text-sm"><p className="font-bold">Suspicious embedded strings</p>{r.strings.length ? <p className="font-mono text-warning">{r.strings.join(", ")}</p> : <p className="text-muted-foreground">None found in the first 5 MB.</p>}</div>
           </Panel>
+          {rep && rep.sources.length > 0 && <Panel title="Hash reputation"><RepList sources={rep.sources} /></Panel>}
           <Panel title="Metadata & hashes"><KV rows={rows.map(([k, v]) => [k, <span className={k.startsWith("SHA") || k === "MD5" ? "font-mono text-xs" : ""}>{v}</span>])} /></Panel>
           <ResultActions tool="file" title={`File ${r.name}`} data={{ ...r, reputation: vt }} text={toText(rows)} />
         </div>

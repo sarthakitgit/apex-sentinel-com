@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Panel, ToolHeader } from "@/components/apex/ui";
+import { ProviderStatusPanel } from "@/components/apex/ThreatIntel";
 import { clearEvents, clearReports } from "@/lib/apex-store";
 
 export const Route = createFileRoute("/settings")({
@@ -21,6 +22,7 @@ function SettingsPage() {
       <ToolHeader icon={Settings} title="Settings" desc="Appearance and privacy" />
       <div className="space-y-4">
         <Panel title="Appearance"><label className="flex items-center justify-between text-sm font-medium">Dark mode<Switch checked={dark} onCheckedChange={toggle} aria-label="Dark mode" /></label></Panel>
+        <ProviderStatusPanel />
         <Panel title="Your data">
           <p className="mb-3 text-sm text-muted-foreground">Reports and event logs live only in this browser. Nothing is stored on our servers.</p>
           <div className="flex flex-wrap gap-2">

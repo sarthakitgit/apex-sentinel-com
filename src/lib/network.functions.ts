@@ -3,6 +3,8 @@ import { z } from "zod";
 import { resolveAll, reverseDns, requireQuota } from "./network.server";
 import { isIPv4, isIPv6, isPrivate, validatePublicUrl, SCAN_CONFIGURATION_MESSAGE } from "./network-policy";
 import { getDomain } from "tldts";
+import { gsbUrl, providerStatus, uhHost, uhPayload, uhUrl, vtDomain, vtFile, vtIp, vtUrl, worst, } from "./reputation.server";
+import type { Rep } from "./reputation-types";
 
 export type IpInfo = {
   ip: string; version: string; country: string | null; countryCode: string | null; region: string | null; city: string | null;
@@ -67,7 +69,7 @@ export type UrlReport = {
   status: number | null; https: boolean; responseMs: number | null; inspection: string; contentType: string | null; server: string | null;
   headers: { name: string; present: boolean; value: string | null }[];
   rdap: { registrar: string | null; created: string | null; expires: string | null; ageDays: number | null } | null;
-  flags: string[]; reputation: { source: string; verdict: string }[]; verdict: "No known threats detected" | "Suspicious" | "Known malicious" | "Unknown"; riskScore: number; checkedAt: string;
+  flags: string[]; reputation: Rep[]; verdict: "No known threats detected" | "Suspicious" | "Known malicious" | "Unknown"; riskScore: number; checkedAt: string;
 } | { ok: false; error: string };
 
 const SEC_HEADERS = ["strict-transport-security", "content-security-policy", "x-frame-options", "x-content-type-options", "referrer-policy", "permissions-policy"];
@@ -121,34 +123,13 @@ export const urlScan = createServerFn({ method: "POST" })
       }
     } catch { /* RDAP optional */ }
 
-    const reputation: { source: string; verdict: string }[] = [];
-    let malicious = false;
-    const abuseKey = process.env["ABUSECH_API_KEY"];
-    if (abuseKey) {
-      try {
-        const r = await fetch("https://urlhaus-api.abuse.ch/v1/url/", { method: "POST", headers: { "Auth-Key": abuseKey }, body: new URLSearchParams({ url: final.href }), signal: AbortSignal.timeout(6000) });
-        const j = (await r.json()) as { query_status?: string; threat?: string };
-        if (j.query_status === "ok") { malicious = true; reputation.push({ source: "URLhaus (abuse.ch)", verdict: `Listed: ${j.threat ?? "malware"}` }); }
-        else if (j.query_status === "no_results") reputation.push({ source: "URLhaus (abuse.ch)", verdict: "Not listed" });
-        else reputation.push({ source: "URLhaus (abuse.ch)", verdict: "Lookup unavailable" });
-      } catch { reputation.push({ source: "URLhaus (abuse.ch)", verdict: "Lookup unavailable" }); }
-    }
-    const vtKey = process.env["VIRUSTOTAL_API_KEY"];
-    if (vtKey) {
-      try {
-        const id = btoa(final.href).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
-        const r = await fetch(`https://www.virustotal.com/api/v3/urls/${id}`, { headers: { "x-apikey": vtKey }, signal: AbortSignal.timeout(6000) });
-        if (r.ok) {
-          const j = (await r.json()) as { data?: { attributes?: { last_analysis_stats?: { malicious: number; suspicious: number } } } };
-          const st = j.data?.attributes?.last_analysis_stats;
-          if (st) { reputation.push({ source: "VirusTotal", verdict: `${st.malicious} malicious, ${st.suspicious} suspicious engines` }); if (st.malicious > 0) malicious = true; }
-        } else reputation.push({ source: "VirusTotal", verdict: "Not previously scanned" });
-      } catch { reputation.push({ source: "VirusTotal", verdict: "Lookup unavailable" }); }
-    }
-    if (!reputation.length) reputation.push({ source: "Threat reputation feeds", verdict: "Not configured — add VirusTotal or abuse.ch API key for phishing/malware lookups" });
+    const [vt, gsb, uh, uhH] = await Promise.all([vtUrl(final.href), gsbUrl(final.href), uhUrl(final.href), uhHost(final.hostname)]);
+    const reputation: Rep[] = [vt, gsb, uh, { ...uhH, source: "URLhaus host history" }, { source: "urlscan.io", verdict: "Unavailable — not configured", level: "error" }];
+    const level = worst(reputation);
+    const malicious = level === "malicious";
     const missing = headers.filter((h) => !h.present).length;
     const riskScore = Math.min(100, flags.length * 15 + missing * 3 + (malicious ? 60 : 0));
-    const verdict = malicious ? "Known malicious" : riskScore >= 40 ? "Suspicious" : reputation.some((r) => r.verdict === "Not listed" || (r.source === "VirusTotal" && r.verdict.includes("engines"))) ? "No known threats detected" : "Unknown";
+    const verdict = malicious ? "Known malicious" : level === "suspicious" || riskScore >= 40 ? "Suspicious" : level === "clean" ? "No known threats detected" : "Unknown";
     return {
       ok: true, input: data.url, finalUrl: final.href, domain: final.hostname, servingIps: final.hostname === host ? ips : await resolveAll(final.hostname).catch(() => []),
       redirects, status: null, inspection, https: final.protocol === "https:", responseMs, contentType: null, server: null,
@@ -181,27 +162,25 @@ export const portScan = createServerFn({ method: "POST" })
 
 export const hashReputation = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ sha256: z.string().regex(/^[a-f0-9]{64}$/i) }).parse(d))
-  .handler(async ({ data }): Promise<{ status: "malicious" | "clean" | "unknown" | "unconfigured"; detail: string }> => {
-    const vt = process.env["VIRUSTOTAL_API_KEY"];
-    const ab = process.env["ABUSECH_API_KEY"];
-    if (!vt && !ab) return { status: "unconfigured", detail: "Hash reputation lookup not configured" };
-    try {
-      await requireQuota();
-      if (vt) {
-        const r = await fetch(`https://www.virustotal.com/api/v3/files/${data.sha256}`, { headers: { "x-apikey": vt }, signal: AbortSignal.timeout(8000) });
-        if (r.status === 404) return { status: "unknown", detail: "VirusTotal has never seen this file" };
-        if (r.ok) {
-          const j = (await r.json()) as { data?: { attributes?: { last_analysis_stats?: { malicious: number; suspicious: number; harmless: number; undetected: number } } } };
-          const st = j.data?.attributes?.last_analysis_stats;
-          if (st) return { status: st.malicious > 0 ? "malicious" : "clean", detail: `VirusTotal: ${st.malicious} malicious, ${st.suspicious} suspicious of ${st.malicious + st.suspicious + st.harmless + st.undetected} engines` };
-        }
-      }
-      if (ab) {
-        const r = await fetch("https://mb-api.abuse.ch/api/v1/", { method: "POST", headers: { "Auth-Key": ab }, body: new URLSearchParams({ query: "get_info", hash: data.sha256 }), signal: AbortSignal.timeout(8000) });
-        const j = (await r.json()) as { query_status?: string; data?: { signature?: string }[] };
-        if (j.query_status === "ok") return { status: "malicious", detail: `MalwareBazaar: ${j.data?.[0]?.signature ?? "known malware sample"}` };
-        if (j.query_status === "hash_not_found") return { status: "unknown", detail: "Not found in MalwareBazaar" };
-      }
-    } catch { /* fall through */ }
-    return { status: "unknown", detail: "Reputation lookup unavailable" };
+  .handler(async ({ data }): Promise<{ status: "malicious" | "suspicious" | "clean" | "unknown" | "unconfigured"; detail: string; sources: Rep[] }> => {
+    if (!process.env["VIRUSTOTAL_API_KEY"] && !process.env["URLHAUS_AUTH_KEY"]) return { status: "unconfigured", detail: "Hash reputation lookup not configured", sources: [] };
+    try { await requireQuota(); } catch (e) { return { status: "unknown", detail: e instanceof Error ? e.message : "Reputation lookup unavailable", sources: [] }; }
+    const sha = data.sha256.toLowerCase();
+    const sources = await Promise.all([vtFile(sha), uhPayload(sha)]);
+    const level = worst(sources);
+    const lead = sources.find((s) => s.level === level) ?? sources[0]!;
+    return { status: level, detail: `${lead.source}: ${lead.verdict}`, sources };
   });
+
+export const ipReputation = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ target: z.string().min(1).max(253) }).parse(d))
+  .handler(async ({ data }): Promise<{ ok: true; target: string; level: Rep["level"]; sources: Rep[] } | { ok: false; error: string }> => {
+    const target = data.target.trim().toLowerCase();
+    const ip = isIPv4(target) || isIPv6(target);
+    if (ip ? isPrivate(target) : !/^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+[a-z]{2,63}$/.test(target)) return { ok: false, error: "Enter a public IP address or domain." };
+    try { await requireQuota(); } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Unavailable" }; }
+    const sources = await Promise.all([ip ? vtIp(target) : vtDomain(target), uhHost(target)]);
+    return { ok: true, target, level: worst(sources), sources };
+  });
+
+export const threatProviderStatus = createServerFn({ method: "GET" }).handler(async () => providerStatus());

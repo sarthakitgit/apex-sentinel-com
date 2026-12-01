@@ -1,13 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Globe, LocateFixed, RefreshCw, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { KV, Panel, Pill, ResultActions, ToolHeader, toText } from "@/components/apex/ui";
-import { trackJob } from "@/lib/apex-store";
-import { ipLookup, type IpInfo } from "@/lib/network.functions";
+import { logEvent, trackJob } from "@/lib/apex-store";
+import { ipLookup, ipReputation, type IpInfo } from "@/lib/network.functions";
+import { RepList } from "@/components/apex/ThreatIntel";
 
 export const Route = createFileRoute("/ip")({
   head: () => ({ meta: [{ title: "IP Information — APEX SENTINEL" }, { name: "description", content: "Look up IP address geolocation, ASN, ISP, reverse DNS and proxy/hosting indicators." }, { property: "og:title", content: "IP Information — APEX SENTINEL" }, { property: "og:description", content: "Real IP intelligence lookup." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -43,7 +44,8 @@ function IpPage() {
       {d?.ok && (
         <div className="space-y-4">
           {d.resolved.length > 1 || d.query !== d.results[0]?.ip ? <Panel title={`Domain ${d.query} resolves to`}><p className="font-mono text-sm">{d.resolved.join(", ")}</p></Panel> : null}
-          {d.results.map((r) => <IpCard key={r.ip} r={r} refresh={() => run(last)} loading={m.isPending} />)}
+          {d.query !== d.results[0]?.ip && <Reputation target={d.query} label={`Domain reputation — ${d.query}`} />}
+          {d.results.map((r) => <div key={r.ip} className="space-y-4"><IpCard r={r} refresh={() => run(last)} loading={m.isPending} /><Reputation target={r.ip} label={`IP reputation — ${r.ip}`} /></div>)}
           {net && <Panel title="Your browser's Network Information"><KV rows={Object.entries(net)} /></Panel>}
           <p className="text-xs text-muted-foreground">Location is approximate and derived from IP registration and routing data — it is not GPS and does not reveal an exact physical address.</p>
         </div>
@@ -68,4 +70,11 @@ function IpCard({ r, refresh, loading }: { r: IpInfo; refresh: () => void; loadi
       <div className="mt-4"><ResultActions tool="ip" title={`IP ${r.ip}`} data={r} text={toText(rows.map(([k, v]) => [k, typeof v === "string" ? v : k === "IP address" ? r.ip : null]))} /></div>
     </Panel>
   );
+}
+
+function Reputation({ target, label }: { target: string; label: string }) {
+  const fn = useServerFn(ipReputation);
+  const q = useQuery({ queryKey: ["ip-rep", target], queryFn: () => fn({ data: { target } }), staleTime: 10 * 60_000 });
+  useEffect(() => { if (q.data?.ok && (q.data.level === "malicious" || q.data.level === "suspicious")) logEvent(q.data.level === "malicious" ? "critical" : "warning", "IP Information", `Reputation ${q.data.level}: ${target}`); }, [q.data, target]);
+  return <Panel title={label}>{q.isPending ? <p className="text-sm text-muted-foreground">Checking reputation…</p> : q.data?.ok ? <RepList sources={q.data.sources} /> : <p className="text-sm text-destructive">{q.data?.error ?? "Reputation lookup unavailable."}</p>}</Panel>;
 }
