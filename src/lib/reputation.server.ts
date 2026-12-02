@@ -106,7 +106,9 @@ export const providerStatus = () => cached("status", async (): Promise<ProviderS
     wrap("safebrowsing", "Google Safe Browsing", "GOOGLE_SAFE_BROWSING_API_KEY", async () => { const r = await gsbRaw("http://malware.testing.google.test/testing/malware/"); return r.status === 200 && r.threats.length ? { source: "", verdict: "", level: "malicious" } : { source: "", verdict: r.status === 200 ? "Test URL not detected" : r.status === 400 || r.status === 403 ? "Key rejected or API not enabled" : "Connection test failed", level: "error" }; }),
     wrap("urlhaus", "URLhaus (abuse.ch)", "URLHAUS_AUTH_KEY", async () => uhRep(await uhPost("host", { host: "example.com" }), () => ({ source: "", verdict: "", level: "clean" }))),
   ]);
-  list.push({ id: "urlscan", name: "urlscan.io", configured: Boolean(env("URLSCAN_API_KEY")), connected: false, detail: "Unavailable — not configured", checkedAt: now });
+  const { urlscanQuota } = await import("./urlscan.server");
+  const us = await urlscanQuota().catch(() => ({ ok: false, detail: "Connection test failed" }));
+  list.push({ id: "urlscan", name: "urlscan.io", configured: Boolean(env("URLSCAN_API_KEY")), connected: us.ok, detail: us.detail, checkedAt: now });
   return list;
 }, 10 * 60_000);
 

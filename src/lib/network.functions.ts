@@ -102,7 +102,7 @@ export const urlScan = createServerFn({ method: "POST" })
     const final = u;
     const redirects: { url: string; status: number }[] = [];
     const responseMs = null;
-    const inspection = "Configuration Required — HTTP, redirect and TLS inspection needs an isolated URL inspection service.";
+    const inspection = "Live HTTP, redirect, TLS and resource inspection runs through urlscan.io below, after your consent.";
     if (u.protocol !== "https:") flags.push("The supplied URL uses HTTP, not HTTPS");
     const headers: { name: string; present: boolean; value: string | null }[] = [];
     const base = getDomain(final.hostname) ?? final.hostname;
@@ -124,7 +124,7 @@ export const urlScan = createServerFn({ method: "POST" })
     } catch { /* RDAP optional */ }
 
     const [vt, gsb, uh, uhH] = await Promise.all([vtUrl(final.href), gsbUrl(final.href), uhUrl(final.href), uhHost(final.hostname)]);
-    const reputation: Rep[] = [vt, gsb, uh, { ...uhH, source: "URLhaus host history" }, { source: "urlscan.io", verdict: "Unavailable — not configured", level: "error" }];
+    const reputation: Rep[] = [vt, gsb, uh, { ...uhH, source: "URLhaus host history" }] as Rep[];
     const level = worst(reputation);
     const malicious = level === "malicious";
     const missing = headers.filter((h) => !h.present).length;
@@ -184,3 +184,31 @@ export const ipReputation = createServerFn({ method: "POST" })
   });
 
 export const threatProviderStatus = createServerFn({ method: "GET" }).handler(async () => providerStatus());
+
+const uuidSchema = z.string().regex(/^[0-9a-f-]{36}$/i);
+export const urlscanStart = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ url: z.string().min(3).max(2048), visibility: z.enum(["private", "unlisted", "public"]), consent: z.literal(true) }).parse(d))
+  .handler(async ({ data }): Promise<{ ok: true; uuid: string } | { ok: false; error: string }> => {
+    if (!process.env["URLSCAN_API_KEY"]) return { ok: false, error: "urlscan.io is not configured." };
+    let u: URL;
+    try { u = validatePublicUrl(data.url.trim()); await requireQuota(); } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Invalid URL" }; }
+    const ips = await resolveAll(u.hostname).catch(() => [] as string[]);
+    if (!isIPv4(u.hostname) && !ips.length) return { ok: false, error: `The domain ${u.hostname} does not resolve in DNS.` };
+    if ((isIPv4(u.hostname) ? [u.hostname] : ips).some(isPrivate)) return { ok: false, error: "Private or internal network addresses cannot be submitted." };
+    const { urlscanSubmit } = await import("./urlscan.server");
+    return urlscanSubmit(u.href, data.visibility).catch(() => ({ ok: false as const, error: "urlscan.io is unavailable. Try again later." }));
+  });
+
+export const urlscanPoll = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ uuid: uuidSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const { urlscanResult } = await import("./urlscan.server");
+    return urlscanResult(data.uuid).catch(() => ({ state: "error" as const, error: "urlscan.io result unavailable." }));
+  });
+
+export const urlscanShot = createServerFn({ method: "POST" })
+  .inputValidator((d) => z.object({ uuid: uuidSchema }).parse(d))
+  .handler(async ({ data }) => {
+    const { urlscanScreenshot } = await import("./urlscan.server");
+    return { image: await urlscanScreenshot(data.uuid).catch(() => null) };
+  });

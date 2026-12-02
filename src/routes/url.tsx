@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { KV, Panel, Pill, ResultActions, ToolHeader, toText } from "@/components/apex/ui";
 import { logEvent, trackJob } from "@/lib/apex-store";
 import { RepList } from "@/components/apex/ThreatIntel";
+import { UrlscanPanel } from "@/components/apex/UrlscanPanel";
 import { urlScan } from "@/lib/network.functions";
 
 export const Route = createFileRoute("/url")({
@@ -52,7 +53,8 @@ function UrlPage() {
             {d.redirects.length > 0 && <Panel title="Redirect chain"><ol className="space-y-1 text-sm">{d.redirects.map((r, i) => <li key={i} className="break-all"><Pill t="neutral">{r.status}</Pill> {r.url}</li>)}<li className="break-all"><Pill t="success">{d.status}</Pill> {d.finalUrl}</li></ol></Panel>}
             <Panel title="Suspicious pattern checks">{d.flags.length ? <ul className="list-disc space-y-1 pl-5 text-sm">{d.flags.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="text-sm text-success font-medium">No suspicious URL patterns found.</p>}</Panel>
             <Panel title="Reputation lookups"><RepList sources={d.reputation} /></Panel>
-            <Panel title="Security headers">{d.headers.length === 0 && <p className="text-sm text-muted-foreground">Not inspected — requires an isolated URL inspection service.</p>}<ul className="divide-y text-sm">{d.headers.map((h) => <li key={h.name} className="flex items-center justify-between gap-3 py-2"><span className="font-mono">{h.name}</span>{h.present ? <Check className="h-4 w-4 text-success" aria-label="present" /> : <X className="h-4 w-4 text-destructive" aria-label="missing" />}</li>)}</ul></Panel>
+            <UrlscanPanel url={d.finalUrl} />
+            <Panel title="Security headers">{d.headers.length === 0 && <p className="text-sm text-muted-foreground">Not inspected here — use Website inspection (urlscan.io) above for observed headers.</p>}<ul className="divide-y text-sm">{d.headers.map((h) => <li key={h.name} className="flex items-center justify-between gap-3 py-2"><span className="font-mono">{h.name}</span>{h.present ? <Check className="h-4 w-4 text-success" aria-label="present" /> : <X className="h-4 w-4 text-destructive" aria-label="missing" />}</li>)}</ul></Panel>
             <ResultActions tool="url" title={`URL ${d.domain}`} data={d} text={toText(rows)} />
           </div>
         );
