@@ -8,7 +8,7 @@
 - [ ] Bounded redacted log analysis and pauseable browser monitoring.
 - [ ] Installable/offline app configuration and project documentation.
 - [ ] Verify core flows and regression tests.
-- [ ] Reputation checks: blocked on user-owned provider credentials.
+- [x] Reputation checks: VirusTotal, Google Safe Browsing and URLhaus connected and verified.
 - [ ] Active scanning and agent metrics: blocked on an authorised isolated service/agent.
 - [ ] Published-site verification: blocked until publishing.
 

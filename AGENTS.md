@@ -33,3 +33,6 @@ use the editor.
 - Run local file hashing and byte analysis in a dedicated browser worker so large files cannot block the interface.
 - Use a stable empty server snapshot for browser event stores so live events cannot cause hydration mismatches.
 - Keep unavailable active network inspection explicit; URL schemes, empty redirect chains, and missing measurements are not verified security results.
+- Threat-intel providers (VirusTotal, Google Safe Browsing, URLhaus) are called only from src/lib/reputation.server.ts via server functions; keys stay server-side and provider errors are logged by status only, never URLs, because Safe Browsing takes its key as a query parameter.
+- Provider results are cached in memory per server instance and every lookup passes the shared network quota, to limit spend and abuse.
+- A provider counts as connected only after a live test request succeeds; urlscan.io stays shown as unavailable until its key exists.
