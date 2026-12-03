@@ -14,3 +14,10 @@
 
 ## Browser testing update
 - [x] Exercise all eight tools with real inputs, fix browser issues, and verify desktop/mobile and saved-report flows.
+
+## Four-provider inspection upgrade
+- [ ] Verify all four live connections and conservative reputation results.
+- [ ] Consent-gated private inspections, owner-only history, screenshots and observed website findings.
+- [ ] Preserve modules and connect history/results to dashboard, reports and event logs.
+- [ ] Run regressions and real browser flows; save verified code for repository sync.
+- [ ] Published deployment verification: awaits publishing.

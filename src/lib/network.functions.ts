@@ -76,7 +76,7 @@ const SEC_HEADERS = ["strict-transport-security", "content-security-policy", "x-
 const SUS_TLD = ["zip", "mov", "xyz", "top", "click", "gq", "tk", "ml", "cf", "ga", "work", "rest", "cam", "country", "garden", "loan", "monster"];
 
 export const urlScan = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ url: z.string().min(3).max(2048) }).parse(d))
+  .inputValidator((d) => z.object({ url: z.string().min(3).max(2048), consent: z.literal(true) }).parse(d))
   .handler(async ({ data }): Promise<UrlReport> => {
     let u: URL;
     try { u = validatePublicUrl(data.url.trim()); await requireQuota(); }
@@ -168,8 +168,8 @@ export const hashReputation = createServerFn({ method: "POST" })
     const sha = data.sha256.toLowerCase();
     const sources = await Promise.all([vtFile(sha), uhPayload(sha)]);
     const level = worst(sources);
-    const lead = sources.find((s) => s.level === level) ?? sources[0]!;
-    return { status: level, detail: `${lead.source}: ${lead.verdict}`, sources };
+    const lead = sources.find((s) => s.level === level) ?? sources[0];
+    return { status: level, detail: lead ? `${lead.source}: ${lead.verdict}` : "Reputation unavailable", sources };
   });
 
 export const ipReputation = createServerFn({ method: "POST" })
@@ -185,30 +185,3 @@ export const ipReputation = createServerFn({ method: "POST" })
 
 export const threatProviderStatus = createServerFn({ method: "GET" }).handler(async () => providerStatus());
 
-const uuidSchema = z.string().regex(/^[0-9a-f-]{36}$/i);
-export const urlscanStart = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ url: z.string().min(3).max(2048), visibility: z.enum(["private", "unlisted", "public"]), consent: z.literal(true) }).parse(d))
-  .handler(async ({ data }): Promise<{ ok: true; uuid: string } | { ok: false; error: string }> => {
-    if (!process.env["URLSCAN_API_KEY"]) return { ok: false, error: "urlscan.io is not configured." };
-    let u: URL;
-    try { u = validatePublicUrl(data.url.trim()); await requireQuota(); } catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Invalid URL" }; }
-    const ips = await resolveAll(u.hostname).catch(() => [] as string[]);
-    if (!isIPv4(u.hostname) && !ips.length) return { ok: false, error: `The domain ${u.hostname} does not resolve in DNS.` };
-    if ((isIPv4(u.hostname) ? [u.hostname] : ips).some(isPrivate)) return { ok: false, error: "Private or internal network addresses cannot be submitted." };
-    const { urlscanSubmit } = await import("./urlscan.server");
-    return urlscanSubmit(u.href, data.visibility).catch(() => ({ ok: false as const, error: "urlscan.io is unavailable. Try again later." }));
-  });
-
-export const urlscanPoll = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ uuid: uuidSchema }).parse(d))
-  .handler(async ({ data }) => {
-    const { urlscanResult } = await import("./urlscan.server");
-    return urlscanResult(data.uuid).catch(() => ({ state: "error" as const, error: "urlscan.io result unavailable." }));
-  });
-
-export const urlscanShot = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ uuid: uuidSchema }).parse(d))
-  .handler(async ({ data }) => {
-    const { urlscanScreenshot } = await import("./urlscan.server");
-    return { image: await urlscanScreenshot(data.uuid).catch(() => null) };
-  });

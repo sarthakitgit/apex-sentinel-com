@@ -20,6 +20,7 @@ export type Database = {
           expires_at: string
           used: number
         }
+        ComputedFields: never
         Insert: {
           bucket: string
           expires_at: string
@@ -29,6 +30,52 @@ export type Database = {
           bucket?: string
           expires_at?: string
           used?: number
+        }
+        Relationships: []
+      }
+      website_scans: {
+        Row: {
+          completed_at: string | null
+          consent_at: string
+          created_at: string
+          error: string | null
+          id: string
+          provider_uuid: string | null
+          report: Json | null
+          state: string
+          updated_at: string
+          url: string
+          user_id: string
+          visibility: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          consent_at?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          provider_uuid?: string | null
+          report?: Json | null
+          state?: string
+          updated_at?: string
+          url: string
+          user_id: string
+          visibility?: string
+        }
+        Update: {
+          completed_at?: string | null
+          consent_at?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          provider_uuid?: string | null
+          report?: Json | null
+          state?: string
+          updated_at?: string
+          url?: string
+          user_id?: string
+          visibility?: string
         }
         Relationships: []
       }
