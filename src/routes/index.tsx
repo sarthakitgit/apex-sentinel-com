@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { ScanHistory } from "@/components/apex/ScanHistory";
+import { ProviderStatusPanel } from "@/components/apex/ThreatIntel";
 import { TOOLS } from "@/components/apex/tools";
 
 export const Route = createFileRoute("/")({
@@ -30,7 +32,9 @@ function Dashboard() {
           </Link>
         ))}
       </div>
-      <p className="mt-6 text-sm text-muted-foreground">Everything runs on real data sources. Reports are stored only on this device.</p>
+      <div className="mt-6"><ProviderStatusPanel /></div>
+      <ScanHistory compact />
+      <p className="mt-6 text-sm text-muted-foreground">Everything runs on real data sources. Local tool reports stay on this device. Signed-in website inspections have private cloud history.</p>
     </div>
   );
 }

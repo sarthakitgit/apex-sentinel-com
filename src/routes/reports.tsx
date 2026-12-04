@@ -3,10 +3,11 @@ import { Download, History, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Panel, Pill, ToolHeader } from "@/components/apex/ui";
+import { ScanHistory } from "@/components/apex/ScanHistory";
 import { clearReports, deleteReport, downloadJson, getReports, subscribe, type Report } from "@/lib/apex-store";
 
 export const Route = createFileRoute("/reports")({
-  head: () => ({ meta: [{ title: "Reports History — APEX SENTINEL" }, { name: "description", content: "Saved analysis reports stored privately on your device." }, { property: "og:title", content: "Reports History — APEX SENTINEL" }, { property: "og:description", content: "Your saved security reports." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
+  head: () => ({ meta: [{ title: "Reports History — APEX SENTINEL" }, { name: "description", content: "Private cloud website scan history and local security reports." }, { property: "og:title", content: "Reports History — APEX SENTINEL" }, { property: "og:description", content: "Your saved security reports." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ReportsPage,
 });
 
@@ -16,7 +17,9 @@ function ReportsPage() {
   useEffect(() => { const load = () => setList(getReports()); load(); return subscribe(load); }, []);
   return (
     <div>
-      <ToolHeader icon={History} title="Reports History" desc="Stored only in this browser — never uploaded" />
+      <ToolHeader icon={History} title="Reports History" desc="Private website inspections and local tool reports" />
+      <ScanHistory />
+      <h2 className="mb-3 mt-8 text-xl font-bold">Reports saved on this device</h2>
       {list.length === 0 ? <Panel><p className="text-sm text-muted-foreground">No saved reports yet. Run a tool and press “Save Report”.</p></Panel> : (
         <div className="space-y-3">
           <div className="flex justify-end"><Button variant="outline" size="sm" onClick={clearReports}><Trash2 />Delete all</Button></div>

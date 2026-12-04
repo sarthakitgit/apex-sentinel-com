@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Shell } from "@/components/apex/Shell";
 import { Toaster } from "@/components/ui/sonner";
+import { ApexAuth } from "@/components/apex/Auth";
 
 function NotFoundComponent() {
   return (
@@ -128,10 +129,12 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <ApexAuth>
       <Shell>
         <Outlet />
       </Shell>
       <Toaster richColors position="top-center" />
+      </ApexAuth>
     </QueryClientProvider>
   );
 }

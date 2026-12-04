@@ -165,3 +165,7 @@
     color: var(--color-foreground);
   }
 }
+
+:root { --google-background: #FFFFFF; --google-border: #747775; --google-text: #1F1F1F; }
+.dark { --google-background: #131314; --google-border: #8E918F; --google-text: #E3E3E3; }
+.google-signin { background: var(--google-background); border-color: var(--google-border); color: var(--google-text); font-size: 14px; font-weight: 500; gap: 10px; padding-inline: 12px; }
