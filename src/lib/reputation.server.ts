@@ -35,6 +35,7 @@ function vtRep(res: Awaited<ReturnType<typeof vtGet>>, notFound: string): Rep {
   if (res.status === 429) return { source, verdict: "Unavailable — provider quota reached", level: "error" };
   if (!res.stats) return { source, verdict: "Lookup unavailable", level: "error" };
   const s = res.stats, total = s.malicious + s.suspicious + s.harmless + s.undetected;
+  if (!Number.isFinite(total) || total <= 0) return { source, verdict: "No engine analysis available", level: "unknown" };
   return { source, verdict: `${s.malicious} malicious, ${s.suspicious} suspicious of ${total} engines`, level: s.malicious > 0 ? "malicious" : s.suspicious > 0 ? "suspicious" : "clean" };
 }
 const b64url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
@@ -77,7 +78,7 @@ function uhRep(res: Awaited<ReturnType<typeof uhPost>>, listed: (j: Record<strin
   if (res.status === 0) return { source, verdict: "Unavailable — key not configured", level: "error" };
   if (res.status === 401 || res.status === 403) return { source, verdict: "Unavailable — key rejected", level: "error" };
   const qs = res.j?.["query_status"];
-  if (qs === "ok") return listed(res.j!);
+  if (qs === "ok" && res.j) return listed(res.j);
   if (qs === "no_results") return { source, verdict: "Not listed", level: "clean" };
   if (typeof qs === "string" && /auth/i.test(qs)) return { source, verdict: "Unavailable — key rejected", level: "error" };
   return { source, verdict: "Lookup unavailable", level: "error" };

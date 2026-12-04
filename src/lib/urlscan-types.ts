@@ -5,6 +5,6 @@ export type UrlscanReport = {
   redirects: { url: string; status: number }[];
   headers: { name: string; present: boolean; value: string | null }[];
   verdict: { malicious: boolean | null; score: number | null; categories: string[]; brands: string[] };
-  stats: { requests: number; domains: number; ips: number; countries: number; certificates: number };
+  stats: { requests: number | null; domains: number | null; ips: number | null; countries: number | null; certificates: number | null };
   domains: string[]; ips: string[]; resources: { url: string; type: string; status: number | null }[];
 };

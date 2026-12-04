@@ -42,7 +42,7 @@ export function parseUrlscan(raw: unknown): UrlscanReport {
     redirectsInspected:Boolean(main), headersInspected:Boolean(h), redirects,
     headers:h ? SEC.map(name=>({name,present:headers.has(name),value:headers.get(name)??null})) : [],
     verdict:{malicious:v?.hasVerdicts===false?null:v?.malicious??null, score:v?.score??null,categories:v?.categories??[],brands:(v?.brands??[]).flatMap(b=>typeof b==='string'?[b]:b.name?[b.name]:[])},
-    stats:{ requests:requests.length,domains:l?.domains?.length??0,ips:l?.ips?.length??0,countries:l?.countries?.length??0,certificates:l?.certificates?.length??0 },
+    stats:{ requests:j.data?.requests?.length??null,domains:l?.domains?.length??null,ips:l?.ips?.length??null,countries:l?.countries?.length??null,certificates:l?.certificates?.length??null },
     domains:(l?.domains??[]).slice(0,50),ips:(l?.ips??[]).slice(0,50),resources:requests.slice(0,100).map(x=>({url:x.request?.request?.url??'',type:x.request?.type??'',status:x.response?.response?.status??null})),
   };
 }

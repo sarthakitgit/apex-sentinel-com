@@ -24,7 +24,7 @@ function SettingsPage() {
         <Panel title="Appearance"><label className="flex items-center justify-between text-sm font-medium">Dark mode<Switch checked={dark} onCheckedChange={toggle} aria-label="Dark mode" /></label></Panel>
         <ProviderStatusPanel />
         <Panel title="Your data">
-          <p className="mb-3 text-sm text-muted-foreground">Reports and event logs live only in this browser. Nothing is stored on our servers.</p>
+          <p className="mb-3 text-sm text-muted-foreground">Local tool reports and event logs stay in this browser. Signed-in website inspections are saved in private cloud history, and submitted URLs are retained by urlscan.io according to its policy.</p>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => { clearReports(); toast.success("Saved reports deleted"); }}>Delete saved reports</Button>
             <Button variant="outline" onClick={() => { clearEvents(); toast.success("Event log cleared"); }}>Clear event log</Button>
