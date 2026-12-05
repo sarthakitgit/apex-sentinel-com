@@ -35,4 +35,11 @@ use the editor.
 - Keep unavailable active network inspection explicit; URL schemes, empty redirect chains, and missing measurements are not verified security results.
 - Threat-intel providers (VirusTotal, Google Safe Browsing, URLhaus) are called only from src/lib/reputation.server.ts via server functions; keys stay server-side and provider errors are logged by status only, never URLs, because Safe Browsing takes its key as a query parameter.
 - Provider results are cached in memory per server instance and every lookup passes the shared network quota, to limit spend and abuse.
-- A provider counts as connected only after a live test request succeeds; urlscan.io stays shown as unavailable until its key exists.
+- A provider counts as connected only after a live test request succeeds; configuration alone is not verification.
+
+- Website inspection RPCs require verified authentication and owner-scoped history reads before provider fetches; UUID knowledge alone must never grant access to private scans.
+- Private visibility is the default; server validation requires explicit submission consent and blocks non-private submissions for query strings, fragments and confidential paths.
+- Store website results in owner-only cloud history and reuse completed results; use atomic per-scan polling pacing, with bounded screenshot caching, to reduce provider calls.
+- Keep private inspection/history panels hidden for visitors without a session rather than displaying login prompts or weakening access control.
+- Parse observed website results through client-safe schemas; absent verdicts, headers, redirect observations and counts remain unknown rather than fabricated successes.
+- Private history uses 15-second refreshes because realtime broadcast tables are unavailable; browser event logs record actual scan transitions without confidential URL parameters.

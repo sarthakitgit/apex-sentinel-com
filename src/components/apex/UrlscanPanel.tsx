@@ -9,7 +9,7 @@ import {Panel} from './ui';
 import {logEvent} from '@/lib/apex-store';
 import {urlscanPoll,urlscanStart} from '@/lib/scans.functions';
 import {confidentialUrl} from '@/lib/urlscan-policy';
-import {useApexAuth,SignInControls} from './Auth';
+import {useApexAuth} from './Auth';
 import {UrlscanReportView} from './UrlscanReport';
 
 type Vis='private'|'unlisted'|'public';
@@ -31,8 +31,9 @@ export function UrlscanPanel({url}:{url:string}) {
   const done=res.data?.state==='done'?res.data.report:null;
   useEffect(()=>{if(done&&logged.current!==done.uuid){logged.current=done.uuid;logEvent(done.verdict.malicious?'critical':'info','urlscan.io',`${done.verdict.malicious?'Malicious verdict':'Scan complete'}: ${done.page.domain}`);void qc.invalidateQueries({queryKey:['scan-history']});}},[done,qc]);
   const pending=id&&!done&&res.data?.state!=='error'&&!res.isError;
+  if (loading || !userId) return null;
   return <Panel title="Website inspection (urlscan.io)">
-    {loading?<p className="text-sm text-muted-foreground">Checking sign-in…</p>:!userId?<div className="space-y-3"><p className="text-sm text-muted-foreground">Sign in to submit authorised website inspections and keep their history private.</p><SignInControls/></div>:!id?<div className="space-y-3 text-sm">
+    {!id?<div className="space-y-3 text-sm">
       <p className="text-muted-foreground">The exact URL and loaded content will be sent to urlscan.io. Private scans remain visible to the provider and this app's urlscan.io account; never submit passwords or access tokens.</p>
       <label className="block font-medium">Scan visibility</label>
       <Select value={vis} onValueChange={v=>{if(v==='private'||v==='unlisted'||v==='public'){setVis(v);setConsent(false);}}}><SelectTrigger aria-label="Scan visibility" className="w-full"><SelectValue/></SelectTrigger><SelectContent>{(['private','unlisted','public'] as const).map(v=><SelectItem key={v} value={v} disabled={confidential&&v!=='private'}>{VIS[v]}</SelectItem>)}</SelectContent></Select>
